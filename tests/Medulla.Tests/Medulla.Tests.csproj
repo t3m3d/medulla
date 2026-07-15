@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>Medulla.Tests</AssemblyName>
+    <RootNamespace>Medulla.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Medulla.Core\Medulla.Core.csproj" />
+    <ProjectReference Include="..\..\src\Medulla\Medulla.csproj" />
+  </ItemGroup>
+</Project>

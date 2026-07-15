@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Medulla.Core", "src\Medulla.Core\Medulla.Core.csproj", "{9579172C-4B2F-4E66-B7CD-D9AF333143D1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Medulla", "src\Medulla\Medulla.csproj", "{53841E45-46B7-4CB0-B68A-D59C41A9E892}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Medulla.Tests", "tests\Medulla.Tests\Medulla.Tests.csproj", "{C2D4B347-D7F9-42F2-9B7F-A5A2BFEC11B4}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9579172C-4B2F-4E66-B7CD-D9AF333143D1}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{9579172C-4B2F-4E66-B7CD-D9AF333143D1}.Debug|x64.Build.0 = Debug|Any CPU
+		{9579172C-4B2F-4E66-B7CD-D9AF333143D1}.Release|x64.ActiveCfg = Release|Any CPU
+		{9579172C-4B2F-4E66-B7CD-D9AF333143D1}.Release|x64.Build.0 = Release|Any CPU
+		{53841E45-46B7-4CB0-B68A-D59C41A9E892}.Debug|x64.ActiveCfg = Debug|x64
+		{53841E45-46B7-4CB0-B68A-D59C41A9E892}.Debug|x64.Build.0 = Debug|x64
+		{53841E45-46B7-4CB0-B68A-D59C41A9E892}.Release|x64.ActiveCfg = Release|x64
+		{53841E45-46B7-4CB0-B68A-D59C41A9E892}.Release|x64.Build.0 = Release|x64
+		{C2D4B347-D7F9-42F2-9B7F-A5A2BFEC11B4}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C2D4B347-D7F9-42F2-9B7F-A5A2BFEC11B4}.Debug|x64.Build.0 = Debug|Any CPU
+		{C2D4B347-D7F9-42F2-9B7F-A5A2BFEC11B4}.Release|x64.ActiveCfg = Release|Any CPU
+		{C2D4B347-D7F9-42F2-9B7F-A5A2BFEC11B4}.Release|x64.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,461 @@
+<Window x:Class="Medulla.Views.TaskbarWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Medulla"
+        Width="1200"
+        Height="76"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Topmost="True"
+        SnapsToDevicePixels="True">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
+
+        <Style x:Key="DockButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Chrome"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="12"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="#24FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="#38FFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="WindowPreviewTemplate">
+            <Grid Width="320" Margin="4,2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="34" />
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0"
+                        Style="{StaticResource DockButton}"
+                        Command="{Binding ActivateCommand}"
+                        HorizontalContentAlignment="Stretch"
+                        Padding="10,8">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="6" Height="6" Margin="0,0,9,0" VerticalAlignment="Center">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsMinimized}" Value="True">
+                                            <Setter Property="Fill" Value="{DynamicResource MutedBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock Text="{Binding Title}"
+                                   Foreground="{DynamicResource TextBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="1"
+                        Style="{StaticResource DockButton}"
+                        Command="{Binding CloseCommand}"
+                        ToolTip="Close window"
+                        FontSize="16"
+                        Content="×" />
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="TaskItemTemplate">
+            <Grid Width="58" Height="58" Margin="1,0">
+                <Button x:Name="TaskButton"
+                        Width="54"
+                        Height="54"
+                        VerticalAlignment="Top"
+                        Style="{StaticResource DockButton}"
+                        Command="{Binding PrimaryCommand}"
+                        ToolTip="{Binding Title}"
+                        RenderTransformOrigin="0.5,1">
+                    <Button.RenderTransform>
+                        <ScaleTransform ScaleX="1" ScaleY="1" />
+                    </Button.RenderTransform>
+                    <Button.ContextMenu>
+                        <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                            <MenuItem Header="Pin to Dock"
+                                      Command="{Binding PinCommand}"
+                                      Visibility="{Binding IsPinned, Converter={StaticResource BooleanToVisibility}, ConverterParameter=invert}">
+                                <MenuItem.Style>
+                                    <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsPinned}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </MenuItem.Style>
+                            </MenuItem>
+                            <MenuItem Header="Remove from Dock"
+                                      Command="{Binding UnpinCommand}"
+                                      Visibility="{Binding IsPinned, Converter={StaticResource BooleanToVisibility}}" />
+                            <Separator />
+                            <MenuItem Header="Close All Windows"
+                                      Command="{Binding CloseAllCommand}"
+                                      Visibility="{Binding IsRunning, Converter={StaticResource BooleanToVisibility}}" />
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                    <Grid>
+                        <Border x:Name="IconTile"
+                                Width="42"
+                                Height="42"
+                                CornerRadius="11"
+                                Background="{DynamicResource ElevatedBrush}"
+                                BorderBrush="#25FFFFFF"
+                                BorderThickness="1">
+                            <Grid>
+                                <TextBlock Text="{Binding Glyph}"
+                                           Foreground="#BFFFFFFF"
+                                           FontSize="17"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                                <Image Source="{Binding Icon}"
+                                       Width="36"
+                                       Height="36"
+                                       Stretch="Uniform"
+                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                            </Grid>
+                        </Border>
+                        <Border x:Name="CountBadge"
+                                Background="{DynamicResource AccentBrush}"
+                                CornerRadius="8"
+                                Padding="4,1"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                Margin="0,2,2,0"
+                                Visibility="{Binding HasMultipleWindows, Converter={StaticResource BooleanToVisibility}}">
+                            <TextBlock Text="{Binding WindowCount}"
+                                       Foreground="White"
+                                       FontSize="9"
+                                       FontWeight="Bold" />
+                        </Border>
+                    </Grid>
+                </Button>
+                <Ellipse x:Name="RunningIndicator"
+                         Width="5"
+                         Height="5"
+                         Fill="#A8FFFFFF"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Bottom"
+                         Margin="0,0,0,1"
+                         Visibility="{Binding IsRunning, Converter={StaticResource BooleanToVisibility}}" />
+                <Popup IsOpen="{Binding IsWindowMenuOpen, Mode=TwoWay}"
+                       Placement="Top"
+                       PlacementTarget="{Binding ElementName=TaskButton}"
+                       AllowsTransparency="True"
+                       StaysOpen="False"
+                       PopupAnimation="Fade">
+                    <Border Margin="0,0,0,12"
+                            Padding="8"
+                            Background="{DynamicResource FlyoutBrush}"
+                            BorderBrush="{DynamicResource DockBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="14">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="20" ShadowDepth="4" Opacity="0.45" />
+                        </Border.Effect>
+                        <ItemsControl ItemsSource="{Binding Windows}"
+                                      ItemTemplate="{StaticResource WindowPreviewTemplate}" />
+                    </Border>
+                </Popup>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                    <Setter TargetName="RunningIndicator" Property="Fill" Value="{DynamicResource AccentBrush}" />
+                    <Setter TargetName="RunningIndicator" Property="Width" Value="15" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsMinimized}" Value="True">
+                    <Setter TargetName="IconTile" Property="Opacity" Value="0.55" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding RequestsAttention}" Value="True">
+                    <Setter TargetName="IconTile" Property="BorderBrush" Value="#FFFFB454" />
+                    <Setter TargetName="IconTile" Property="BorderThickness" Value="2" />
+                </DataTrigger>
+                <Trigger SourceName="TaskButton" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="TaskButton" Property="RenderTransform">
+                        <Setter.Value>
+                            <ScaleTransform ScaleX="1.13" ScaleY="1.13" />
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Border x:Name="DockSurface"
+                Height="66"
+                Padding="7,4"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource DockBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="20">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="24" ShadowDepth="4" Color="#FF000000" Opacity="0.55" />
+            </Border.Effect>
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="LauncherButton"
+                        Width="52"
+                        Height="56"
+                        Style="{StaticResource DockButton}"
+                        Command="{Binding ToggleLauncherCommand}"
+                        ToolTip="Medulla Search">
+                    <Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Quit Medulla" Command="{Binding ExitCommand}" />
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                    <Grid Width="42" Height="42">
+                        <Ellipse>
+                            <Ellipse.Fill>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="{DynamicResource LogoStartColor}" Offset="0" />
+                                    <GradientStop Color="{DynamicResource LogoMiddleColor}" Offset="0.55" />
+                                    <GradientStop Color="{DynamicResource LogoEndColor}" Offset="1" />
+                                </LinearGradientBrush>
+                            </Ellipse.Fill>
+                        </Ellipse>
+                        <Path Data="M 13,29 L 13,13 L 18,13 L 21,20 L 24,13 L 29,13 L 29,29 L 25,29 L 25,20 L 22,26 L 20,26 L 17,20 L 17,29 Z"
+                              Fill="White"
+                              Stretch="None" />
+                    </Grid>
+                </Button>
+
+                <Border Width="1" Height="36" Margin="4,10" Background="#28FFFFFF" />
+
+                <ItemsControl ItemsSource="{Binding VisibleItems}"
+                              ItemTemplate="{StaticResource TaskItemTemplate}"
+                              VerticalAlignment="Center">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+
+                <Button x:Name="OverflowButton"
+                        Width="42"
+                        Height="56"
+                        Margin="2,0"
+                        Style="{StaticResource DockButton}"
+                        Command="{Binding ToggleOverflowCommand}"
+                        Visibility="{Binding HasOverflow, Converter={StaticResource BooleanToVisibility}}"
+                        ToolTip="More applications">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="4" Height="4" Fill="{DynamicResource MutedBrush}" Margin="2" />
+                        <Ellipse Width="4" Height="4" Fill="{DynamicResource MutedBrush}" Margin="2" />
+                        <Ellipse Width="4" Height="4" Fill="{DynamicResource MutedBrush}" Margin="2" />
+                    </StackPanel>
+                </Button>
+
+                <Border Width="1" Height="36" Margin="4,10" Background="#28FFFFFF" />
+
+                <Button x:Name="ClockButton"
+                        Width="90"
+                        Height="56"
+                        Padding="8,0"
+                        Style="{StaticResource DockButton}"
+                        Command="{Binding ToggleCalendarCommand}">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ClockText}"
+                                   Foreground="{DynamicResource TextBrush}"
+                                   FontWeight="SemiBold"
+                                   FontSize="13"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding DateText}"
+                                   Foreground="{DynamicResource MutedBrush}"
+                                   FontSize="10"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <Popup x:Name="LauncherPopup"
+               IsOpen="{Binding IsLauncherOpen, Mode=TwoWay}"
+               Placement="Top"
+               PlacementTarget="{Binding ElementName=LauncherButton}"
+               AllowsTransparency="True"
+               StaysOpen="False"
+               PopupAnimation="Fade"
+               Opened="OnLauncherOpened">
+            <Border Width="520"
+                    Height="500"
+                    Margin="0,0,0,15"
+                    Padding="18"
+                    Background="{DynamicResource FlyoutBrush}"
+                    BorderBrush="{DynamicResource DockBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="22">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="32" ShadowDepth="7" Opacity="0.6" />
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0" Background="{DynamicResource ElevatedBrush}" CornerRadius="13" Padding="14,9">
+                        <DockPanel>
+                            <TextBlock Text="⌕"
+                                       Foreground="{DynamicResource MutedBrush}"
+                                       FontSize="22"
+                                       Margin="0,0,10,0"
+                                       VerticalAlignment="Center" />
+                            <TextBox x:Name="LauncherSearchBox"
+                                     Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                     Background="Transparent"
+                                     Foreground="{DynamicResource TextBrush}"
+                                     BorderThickness="0"
+                                     CaretBrush="{DynamicResource AccentBrush}"
+                                     FontSize="18"
+                                     VerticalContentAlignment="Center"
+                                     ToolTip="Search Start Menu applications" />
+                        </DockPanel>
+                    </Border>
+                    <TextBlock Grid.Row="1"
+                               Margin="4,13,4,8"
+                               Foreground="{DynamicResource MutedBrush}"
+                               FontSize="11">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="Start Menu applications" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsLauncherReady}" Value="False">
+                                        <Setter Property="Text" Value="Indexing Start Menu…" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding LauncherResults}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="42" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button Grid.Column="0"
+                                                Style="{StaticResource DockButton}"
+                                                Command="{Binding LaunchCommand}"
+                                                HorizontalContentAlignment="Stretch"
+                                                Padding="10,8">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource ElevatedBrush}" Margin="0,0,12,0">
+                                                    <TextBlock Text="{Binding Glyph}"
+                                                               Foreground="{DynamicResource TextBrush}"
+                                                               FontWeight="SemiBold"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center" />
+                                                </Border>
+                                                <TextBlock Text="{Binding DisplayName}"
+                                                           Foreground="{DynamicResource TextBrush}"
+                                                           FontSize="14"
+                                                           VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Grid.Column="1"
+                                                Style="{StaticResource DockButton}"
+                                                Command="{Binding PinCommand}"
+                                                ToolTip="Pin to Dock"
+                                                Content="+"
+                                                FontSize="20" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Popup>
+
+        <Popup IsOpen="{Binding IsOverflowOpen, Mode=TwoWay}"
+               Placement="Top"
+               PlacementTarget="{Binding ElementName=OverflowButton}"
+               AllowsTransparency="True"
+               StaysOpen="False"
+               PopupAnimation="Fade">
+            <Border Margin="0,0,0,15"
+                    Padding="10"
+                    MaxWidth="430"
+                    Background="{DynamicResource FlyoutBrush}"
+                    BorderBrush="{DynamicResource DockBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="18">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.55" />
+                </Border.Effect>
+                <ItemsControl ItemsSource="{Binding OverflowItems}" ItemTemplate="{StaticResource TaskItemTemplate}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </Border>
+        </Popup>
+
+        <Popup IsOpen="{Binding IsCalendarOpen, Mode=TwoWay}"
+               Placement="Top"
+               PlacementTarget="{Binding ElementName=ClockButton}"
+               AllowsTransparency="True"
+               StaysOpen="False"
+               PopupAnimation="Fade">
+            <Border Margin="0,0,0,15"
+                    Padding="14"
+                    Background="{DynamicResource FlyoutBrush}"
+                    BorderBrush="{DynamicResource DockBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="18">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.55" />
+                </Border.Effect>
+                <StackPanel>
+                    <TextBlock Text="{Binding ClockText}"
+                               Foreground="{DynamicResource TextBrush}"
+                               FontSize="28"
+                               FontWeight="Light"
+                               Margin="6,2,6,10" />
+                    <Calendar Background="{DynamicResource ElevatedBrush}"
+                              Foreground="{DynamicResource TextBrush}"
+                              BorderThickness="0"
+                              IsTodayHighlighted="True" />
+                </StackPanel>
+            </Border>
+        </Popup>
+    </Grid>
+</Window>

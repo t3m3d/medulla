@@ -1,0 +1,34 @@
+<Application x:Class="Medulla.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <Color x:Key="CerebrumInk">#FF0B0D13</Color>
+        <Color x:Key="CerebrumSurface">#F21A1E29</Color>
+        <Color x:Key="CerebrumElevated">#FF272C39</Color>
+        <Color x:Key="CerebrumText">#FFF4F6FB</Color>
+        <Color x:Key="CerebrumMuted">#FF9EA7B7</Color>
+        <Color x:Key="CerebrumAccent">#FF7C8CFF</Color>
+        <SolidColorBrush x:Key="InkBrush" Color="{StaticResource CerebrumInk}" />
+        <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource CerebrumSurface}" />
+        <SolidColorBrush x:Key="ElevatedBrush" Color="{StaticResource CerebrumElevated}" />
+        <SolidColorBrush x:Key="TextBrush" Color="{StaticResource CerebrumText}" />
+        <SolidColorBrush x:Key="MutedBrush" Color="{StaticResource CerebrumMuted}" />
+        <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource CerebrumAccent}" />
+        <Style TargetType="ToolTip">
+            <Setter Property="Background" Value="{DynamicResource FlyoutBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderBrush" Value="#40FFFFFF" />
+            <Setter Property="Padding" Value="10,6" />
+        </Style>
+        <Style TargetType="ContextMenu">
+            <Setter Property="Background" Value="{DynamicResource ElevatedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderBrush" Value="#30FFFFFF" />
+        </Style>
+        <Style TargetType="MenuItem">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="Padding" Value="12,7" />
+        </Style>
+    </Application.Resources>
+</Application>
