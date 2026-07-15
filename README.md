@@ -4,6 +4,26 @@ Medulla is a standalone Windows x64 dock and taskbar application for the Cerebru
 
 This release is designed to run **alongside Explorer**. It does not replace, stop, hide, or restart the Windows taskbar.
 
+## Cerebrum component map
+
+Cerebrum is the complete desktop environment. Its major components remain independent applications so each one can be built, tested, updated, or recovered without taking down the others.
+
+| Component | Role | Responsibility |
+| --- | --- | --- |
+| **Cerebrum** | Desktop environment | The overall product, shared visual language, integration contracts, and future optional shell experience. |
+| **Medulla** | Taskbar and dock | Running applications, pinned apps, launcher search, clock, calendar, AppBar work-area reservation, and taskbar personalization. |
+| **Cortex** | File manager | File browsing and file operations, exposed to the other components only through its command-line interface. |
+| **Thalamus** | Window and workspace manager | Window overview, workspaces, tiling, snap layouts, placement, and Mission Control-style navigation. |
+
+```text
+Cerebrum desktop environment
+├── Medulla   taskbar, dock, launcher, and status surfaces
+├── Cortex    file manager
+└── Thalamus  window management, workspaces, and overview
+```
+
+Medulla, Cortex, and Thalamus do not reference one another's assemblies. Cross-component actions use documented command-line and process boundaries, allowing every component to remain independently runnable.
+
 ## Safety guarantees
 
 - The executable is `Medulla.exe`; the project never creates or impersonates `explorer.exe`.
